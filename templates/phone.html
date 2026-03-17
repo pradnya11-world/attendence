@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Enter Phone Number</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+background:url("/static/bg.jpg") no-repeat center center;
+background-size:cover;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-family:Arial;
+}
+
+/* main panel */
+
+#panel{
+background:white;
+padding:40px;
+border-radius:12px;
+text-align:center;
+}
+
+/* input */
+
+#panel input{
+padding:12px;
+width:260px;
+font-size:18px;
+margin-top:10px;
+text-align:center;
+}
+
+/* buttons */
+
+button{
+padding:12px 25px;
+font-size:16px;
+margin-top:15px;
+cursor:pointer;
+border:none;
+background:black;
+color:white;
+border-radius:6px;
+}
+
+button:hover{
+opacity:0.85;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="panel">
+
+<h2>Enter Phone Number</h2>
+
+<input id="phone" placeholder="Phone Number">
+
+<br>
+
+<button onclick="lookup()">Search</button>
+
+<br>
+
+<button onclick="window.location='/scan'">Back to Scan</button>
+
+</div>
+
+<script>
+
+async function lookup(){
+
+const phone=document.getElementById("phone").value
+
+if(phone==""){
+alert("Enter phone number")
+return
+}
+
+const res=await fetch("/lookup_phone",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({phone:phone})
+
+})
+
+const data=await res.json()
+
+if(data.found){
+
+sessionStorage.setItem("person",JSON.stringify(data))
+
+window.location="/confirm"
+
+}else{
+
+window.location="/manual"
+
+}
+
+}
+
+document.addEventListener("keydown", function(e){
+
+if(e.key === "ArrowLeft"){
+window.location="/"
+}
+
+if(e.key === "ArrowRight"){
+window.location="/phone"
+}
+
+})
+
+</script>
+
+</body>
+</html>

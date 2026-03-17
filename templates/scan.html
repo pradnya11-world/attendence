@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Scan Face</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+background:url("/static/bg.jpg") no-repeat center center;
+background-size:cover;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-family:Arial;
+}
+
+video{
+width:600px;
+border-radius:12px;
+border:4px solid black;
+}
+
+#status{
+margin-top:15px;
+font-size:26px;
+color:white;
+font-weight:bold;
+}
+
+/* phone button */
+
+.phoneBtn{
+margin-top:20px;
+padding:15px 30px;
+font-size:20px;
+background:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.phoneBtn:hover{
+background:#eee;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<video id="video" autoplay></video>
+
+<div id="status">Scanning...</div>
+
+<button class="phoneBtn" onclick="enterPhone()">Enter Phone Number</button>
+
+<script>
+
+const video = document.getElementById("video")
+const statusText = document.getElementById("status")
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream => video.srcObject = stream)
+
+let scanning = true
+
+async function autoScan(){
+
+if(!scanning) return
+
+const canvas = document.createElement("canvas")
+
+canvas.width = 320
+canvas.height = 240
+
+const ctx = canvas.getContext("2d")
+
+ctx.drawImage(video,0,0,320,240)
+
+const image = canvas.toDataURL("image/png")
+
+const res = await fetch("/scan_face",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({image:image})
+
+})
+
+const data = await res.json()
+
+if(data.found){
+
+scanning=false
+
+statusText.innerText="Face Detected ✔"
+
+sessionStorage.setItem("person",JSON.stringify(data))
+
+setTimeout(()=>{
+
+window.location="/confirm"
+
+},800)
+
+}
+
+}
+
+setInterval(autoScan,800)
+
+
+function enterPhone(){
+
+scanning=false
+
+window.location="/phone"
+
+}
+
+document.addEventListener("keydown", function(e){
+
+if(e.key === "ArrowLeft"){
+window.location="/"
+}
+
+if(e.key === "ArrowRight"){
+window.location="/phone"
+}
+
+})
+
+</script>
+
+</script>
+
+</body>
+</html>

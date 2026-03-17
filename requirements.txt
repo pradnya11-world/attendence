@@ -1,0 +1,7 @@
+flask
+opencv-python
+numpy
+pandas
+face_recognition
+gunicorn
+cloudinary

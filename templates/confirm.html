@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Confirm Attendance</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+background:url("/static/bg.jpg") no-repeat center center;
+background-size:cover;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-family:Arial;
+}
+
+/* white card */
+
+#panel{
+background:white;
+padding:30px;
+border-radius:12px;
+text-align:center;
+margin-bottom:20px;
+}
+
+#panel img.photo{
+width:200px;
+height:200px;
+object-fit:cover;
+border-radius:10px;
+}
+
+/* buttons */
+
+.buttons img{
+width:320px;
+cursor:pointer;
+margin:40px;
+}
+
+/* attended message */
+
+#statusMsg{
+display:none;
+color:#e1e7e2;
+font-size:42px;
+font-weight:bold;
+margin-top:10px;
+text-align:center;
+animation:pop 0.4s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(0.6);}
+100%{transform:scale(1);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="panel">
+
+<img id="photo" class="photo">
+
+<h2 id="name"></h2>
+
+<p id="company"></p>
+
+<p id="contact"></p>
+
+</div>
+
+
+<div class="buttons">
+
+<img src="/static/retake_btn.png" onclick="retake()">
+
+<img src="/static/confirm_btn.png" onclick="confirmAttendance()">
+
+</div>
+
+
+<h1 id="statusMsg">ATTENDED ✔</h1>
+
+
+<script>
+
+const person = JSON.parse(sessionStorage.getItem("person"))
+
+if(person){
+
+document.getElementById("photo").src = person.photo_path
+
+document.getElementById("name").innerText = person.name
+
+document.getElementById("company").innerText = "Company: " + person.organization
+
+document.getElementById("contact").innerText = "Contact: " + person.contact
+
+}
+
+
+/* ---------- RETAKE ---------- */
+
+function retake(){
+window.location="/scan"
+}
+
+
+/* ---------- CONFIRM ATTENDANCE ---------- */
+
+async function confirmAttendance(){
+
+try{
+
+const res = await fetch("/mark_attendance",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(person)
+
+})
+
+const data = await res.json()
+
+if(data.status === "saved"){
+
+document.getElementById("statusMsg").style.display="block"
+
+}
+
+}catch(err){
+
+console.log(err)
+
+}
+
+setTimeout(()=>{
+
+window.location="/"
+
+},2500)
+
+}
+
+
+/* ---------- KEYBOARD NAVIGATION ---------- */
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowLeft"){
+window.location="/scan"
+}
+
+if(e.key==="ArrowRight"){
+confirmAttendance()
+}
+
+})
+
+</script>
+
+</body>
+</html>

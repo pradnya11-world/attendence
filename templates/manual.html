@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Manual Registration</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+background:url("/static/bg.jpg") no-repeat center center;
+background-size:cover;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-family:Arial;
+}
+
+#panel{
+background:white;
+padding:30px;
+border-radius:12px;
+text-align:center;
+}
+
+#panel input{
+display:block;
+margin:10px auto;
+padding:12px;
+width:260px;
+font-size:16px;
+}
+
+video{
+width:300px;
+margin-top:10px;
+border-radius:10px;
+}
+
+button{
+padding:12px 25px;
+font-size:16px;
+margin-top:15px;
+cursor:pointer;
+border:none;
+background:black;
+color:white;
+border-radius:6px;
+}
+
+button:hover{
+opacity:0.85;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="panel">
+
+<h2>Manual Registration</h2>
+
+<input id="name" placeholder="Name">
+
+<input id="contact" placeholder="Contact">
+
+<input id="org" placeholder="Company">
+
+<video id="video" autoplay></video>
+
+<br>
+
+<button onclick="register()">Register</button>
+
+</div>
+
+<script>
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+document.getElementById("video").srcObject=stream
+})
+
+
+async function register(){
+
+const video=document.getElementById("video")
+
+const canvas=document.createElement("canvas")
+
+canvas.width=video.videoWidth
+canvas.height=video.videoHeight
+
+const ctx=canvas.getContext("2d")
+
+ctx.drawImage(video,0,0)
+
+const image=canvas.toDataURL("image/jpeg")
+
+const res=await fetch("/manual_register",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name:document.getElementById("name").value,
+contact:document.getElementById("contact").value,
+organization:document.getElementById("org").value,
+image:image
+
+})
+
+})
+
+const data=await res.json()
+
+sessionStorage.setItem("person",JSON.stringify(data))
+
+window.location="/confirm"
+
+}
+document.addEventListener("keydown", function(e){
+
+if(e.key === "ArrowLeft"){
+window.location="/"
+}
+
+if(e.key === "ArrowRight"){
+window.location="/phone"
+}
+
+})
+
+</script>
+
+</body>
+</html>
